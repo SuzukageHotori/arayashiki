@@ -24,11 +24,15 @@ jobs:
       - name: 构建并启动站点
         run: docker compose up -d --build
       - name: 验证首次启动和访客访问
+        shell: bash
         run: |
           base=http://127.0.0.1:8080
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 "$base/api/health" | jq -e '.status == "ok"'
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 --max-time 5 \
+            "$base/api/health" -o "$RUNNER_TEMP/health.json"
+          jq -e '.status == "ok"' "$RUNNER_TEMP/health.json"
           curl -fsS "$base/" | grep -q 'id="app"'
-          curl -fsS "$base/api/v1/articles" | jq -e 'length > 0'
+          curl -fsS "$base/api/v1/articles" | jq -e 'type == "array" and length > 0'
+          curl -fsS "$base/api/openapi.json" | jq -e '[.paths[][] | .operationId] | length == (unique | length)'
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/v1/admin/articles")" = 401
       - name: 查看启动状态
         if: failure()
