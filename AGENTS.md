@@ -40,6 +40,8 @@ python3 scripts/setup.py
 docker compose up -d --build
 ```
 
+在源码目录中，Compose 自动加载 `compose.override.yaml` 在本地构建。服务器仅下载 `compose.yaml` 与 `scripts/setup.py` 即可拉取 GHCR 镜像。在仓库中检查镜像部署配置时用 `docker compose -f compose.yaml config -q`。发布正式 Release 后，`.github/workflows/images.yml` 会为 AMD64 和 ARM64 构建并验证前后端镜像。
+
 生成 `.env` 后，可在根目录启动带热重载的 API 与依赖，再用 Node.js 22 启动前端。Vite 会把 `/api` 转发到 `127.0.0.1:8000`。
 
 ```bash

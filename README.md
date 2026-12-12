@@ -8,7 +8,35 @@
 
 ## 启动
 
-需要 Python 3（仅用于生成配置）、Docker Engine 和 Docker Compose v2 或更高版本。首次使用时克隆仓库并启动服务：
+需要 Docker Engine、Docker Compose 和 Python 3（仅用于生成配置）。服务器可直接使用预构建镜像，本地开发也可从源码构建。
+
+### 使用 GHCR 镜像部署
+
+在服务器上新建部署目录，下载两个文件即可。镜像支持 Linux AMD64 和 ARM64，公开拉取无需登录 GitHub。
+
+```bash
+mkdir -p arayashiki/scripts && cd arayashiki
+base=https://raw.githubusercontent.com/SuzukageHotori/arayashiki/main
+curl -fsSL "$base/compose.yaml" -o compose.yaml
+curl -fsSL "$base/scripts/setup.py" -o scripts/setup.py
+python3 scripts/setup.py
+docker compose pull
+docker compose up -d
+```
+
+默认使用最新正式版 `latest`。前端使用 [arayashiki-web](https://github.com/SuzukageHotori/arayashiki/pkgs/container/arayashiki-web)，API 与初始化任务共用 [arayashiki-api](https://github.com/SuzukageHotori/arayashiki/pkgs/container/arayashiki-api)。若要固定版本，请在首次拉取前编辑 `.env`，添加 `ARAYASHIKI_VERSION=v0.1.0`。
+
+更新时先查看[发布说明](https://github.com/SuzukageHotori/arayashiki/releases)并备份数据。如果固定了版本，先修改 `ARAYASHIKI_VERSION`。在原部署目录执行以下命令：
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+已有源码部署可以在更新到最新 `main` 后运行 `docker compose -f compose.yaml pull && docker compose -f compose.yaml up -d`。保留原目录、Compose 项目名和 `.env`，以复用原有数据卷。后续管理镜像部署时也请显式指定 `-f compose.yaml`，避免加载源码构建配置。
+
+### 从源码构建
+
+使用 Docker Compose v2.24.4 或更高版本。仓库中的 `compose.override.yaml` 会自动启用本地构建。
 
 ```bash
 git clone https://github.com/SuzukageHotori/arayashiki.git
@@ -16,6 +44,8 @@ cd arayashiki
 python3 scripts/setup.py
 docker compose up -d --build
 ```
+
+### 检查启动结果
 
 访问 [个人网站](http://localhost:8080)、[API 文档](http://localhost:8080/api/docs) 或 [依赖健康检查](http://localhost:8080/api/health)。Windows 可使用 `py -3 scripts/setup.py`，从 WSL 调用 Windows Docker Desktop 时可用 `docker.exe compose`。
 
@@ -25,13 +55,13 @@ docker compose up -d --build
 
 ## 对外部署
 
-在部署服务器的项目目录运行 `python3 scripts/setup.py` 生成该服务器的 `.env`。使用同机的 HTTPS 反向代理时，保留 `WEB_BIND=127.0.0.1`，将域名代理到 `http://127.0.0.1:8080`，并在 `.env` 中设置 `COOKIE_SECURE=true`。运行 `docker compose up -d --build`，通过域名访问 `/api/health`，确认返回 `{"status":"ok"}`。
+使用同机的 HTTPS 反向代理时，保留 `WEB_BIND=127.0.0.1`，将域名代理到 `http://127.0.0.1:8080`，并在 `.env` 中设置 `COOKIE_SECURE=true`。运行 `docker compose up -d`，通过域名访问 `/api/health`，确认返回 `{"status":"ok"}`。
 
 迁移已有站点时，按「数据与配置」备份并恢复数据库、对象数据和对应的 `.env`。文章、账号和上传文件保存在持久化存储中。
 
 ## 写作后台与账号
 
-点击导航区的「登录」或打开[登录页](http://localhost:8080/login)，使用账号 `admin` 登录。首次运行或从旧版本升级时，先运行 `python3 scripts/setup.py`，再运行 `docker compose up -d --build`。初始密码保存在项目根目录 `.env` 的 `ADMIN_INITIAL_PASSWORD` 项中。登录后可在「我的账号」中设置自己的密码。初始化任务只创建缺失的管理员，重复启动会保留修改后的密码。
+点击导航区的「登录」或打开[登录页](http://localhost:8080/login)，使用账号 `admin` 登录。初始密码保存在项目根目录 `.env` 的 `ADMIN_INITIAL_PASSWORD` 项中。登录后可在「我的账号」中设置自己的密码。初始化任务只创建缺失的管理员，重复启动会保留修改后的密码。
 
 - 选择「写文章」新建手记，或点击列表中的文章进行编辑。可以修改标题、分类、摘要、封面和正文，正文以空行分段。
 - 「保存草稿」只在后台可见。「发布文章」后，首页和归档可读到新文章。修改已发布的文章时，读者会继续看到上一次发布的版本，直到点击「发布更新」。
@@ -80,7 +110,8 @@ docker compose exec api python -m app.manage_account reset-password admin
 | backend/app/api | FastAPI 路由与返回模型 |
 | backend/app/services | MongoDB 客户端与 RustFS S3 客户端生命周期 |
 | backend/data、backend/app/seed.py | 示例文章、封面与初始化逻辑 |
-| compose.yaml | Nginx 入口、FastAPI、MongoDB、RustFS 和初始化任务 |
+| compose.yaml | 服务器使用的 GHCR 镜像、MongoDB、RustFS 和初始化任务 |
+| compose.override.yaml、compose.dev.yaml | 本地源码构建与热重载配置 |
 
 浏览器使用同源的 `/api` 地址，Nginx 转发给 FastAPI。文章保存在 MongoDB，手记封面存放在 RustFS 私有桶的 `journal/` 下，通过 `/api/v1/media/{filename}` 读取。初始化任务会迁移旧 `covers/` 下的文件，逐个校验内容后移除旧对象。首页背景为静态资源。
 
@@ -98,6 +129,8 @@ npm run dev
 前端开发需要 Node.js 22，Vite 会将 API 请求转发到本机的 8000 端口。生产构建使用 `npm run build`。
 
 向 `main` 推送或提交合并请求时，GitHub Actions 会在全新环境中生成临时配置、构建并启动站点，检查首页、依赖服务、示例手记和访客权限。无需配置仓库密钥。
+
+发布形如 `v1.2.3` 的 GitHub 正式 Release 时，[镜像工作流](.github/workflows/images.yml) 会分别构建并验证两种架构，合并到同一个版本标签。只有最新正式版会更新 `latest`。也可以在 Actions 中手动选择「发布 GHCR 镜像」，填写已发布的正式版本标签来补发。
 
 新增栏目时，在 `frontend/src/views` 添加页面并在 `sections.js` 注册。需要数据时，在 `backend/app/api` 新建路由模块并在 `main.py` 挂载至 `/api/v1`。例如新增「作品」栏目可以使用独立的 MongoDB 集合，继续共用现有数据库连接。
 
