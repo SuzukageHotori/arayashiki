@@ -5,7 +5,15 @@ services:
     ports:
       - "127.0.0.1:9000:9000"
       - "127.0.0.1:9001:9001"
+  seed:
+    image: !reset null
+    build: ./backend
   api:
+    image: !reset null
+    build: ./backend
     ports: ["127.0.0.1:8000:8000"]
     volumes: ["./backend/app:/srv/app:ro"]
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+  web:
+    image: !reset null
+    build: ./frontend

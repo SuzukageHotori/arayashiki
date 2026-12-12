@@ -1,0 +1,10 @@
+services:
+  seed:
+    image: !reset null
+    build: ./backend
+  api:
+    image: !reset null
+    build: ./backend
+  web:
+    image: !reset null
+    build: ./frontend

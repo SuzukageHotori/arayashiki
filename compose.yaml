@@ -1,5 +1,5 @@
 x-backend: &backend
-  build: ./backend
+  image: ghcr.io/suzukagehotori/arayashiki-api:${ARAYASHIKI_VERSION:-latest}
   environment: &backend-env
     MUSIC_MAX_AUDIO_MB: ${MUSIC_MAX_AUDIO_MB:-256}
     ASMR_MAX_AUDIO_MB: ${ASMR_MAX_AUDIO_MB:-256}
@@ -50,7 +50,7 @@ services:
       seed: {condition: service_completed_successfully}
     restart: unless-stopped
   web:
-    build: ./frontend
+    image: ghcr.io/suzukagehotori/arayashiki-web:${ARAYASHIKI_VERSION:-latest}
     ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"]
     depends_on: [api]
     restart: unless-stopped
