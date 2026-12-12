@@ -1,0 +1,60 @@
+x-backend: &backend
+  build: ./backend
+  environment: &backend-env
+    MUSIC_MAX_AUDIO_MB: ${MUSIC_MAX_AUDIO_MB:-256}
+    ASMR_MAX_AUDIO_MB: ${ASMR_MAX_AUDIO_MB:-256}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    MONGO_URI: mongodb://site:${MONGO_PASSWORD:?run setup first}@mongo:27017/?authSource=admin
+    S3_ENDPOINT: http://rustfs:9000
+    S3_ACCESS_KEY: arayashiki
+    S3_SECRET_KEY: ${RUSTFS_PASSWORD:?run setup first}
+
+services:
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: site
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes: [mongo-data:/data/db]
+    restart: unless-stopped
+  storage-init:
+    image: busybox:1.37
+    command: ["chown", "10001:10001", "/data"]
+    volumes: [rustfs-data:/data]
+  rustfs:
+    image: rustfs/rustfs@sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a
+    environment:
+      RUSTFS_ACCESS_KEY: arayashiki
+      RUSTFS_SECRET_KEY: ${RUSTFS_PASSWORD}
+      RUSTFS_VOLUMES: /data
+    volumes: [rustfs-data:/data]
+    depends_on:
+      storage-init: {condition: service_completed_successfully}
+    restart: unless-stopped
+  seed:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?run python3 scripts/setup.py first}
+    command: ["python", "-m", "app.seed"]
+    depends_on: [mongo, rustfs]
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_ACCESS_KEY: ${R2_ACCESS_KEY:-}
+      R2_SECRET_KEY: ${R2_SECRET_KEY:-}
+    depends_on:
+      seed: {condition: service_completed_successfully}
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  rustfs-data:

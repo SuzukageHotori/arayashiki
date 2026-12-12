@@ -1,0 +1,126 @@
+.novel-library {
+  max-width: 970px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.novel-library .page-title { scroll-margin-top: 24px; }
+.book-intro {
+  padding: clamp(24px, 3vw, 40px);
+  margin: 16px 0 36px;
+  background: linear-gradient(115deg, var(--soft), var(--panel) 78%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.book-intro.has-cover {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 42px);
+}
+.book-jacket {
+  display: block;
+  max-width: 200px;
+  max-height: 260px;
+  border-radius: 4px;
+  box-shadow: 0 8px 22px #17323b24;
+}
+.book-intro.wide-cover { grid-template-columns: minmax(0, 1fr); }
+.wide-cover .book-jacket { justify-self: center; max-width: 100%; max-height: 300px; }
+.book-intro .primary-link { margin-top: 22px; gap: 10px; }
+.novel-summary, .novel-item p {
+  white-space: pre-wrap;
+  color: var(--text);
+  line-height: 1.9;
+}
+.novel-section-title {
+  font: 700 24px var(--serif);
+  margin-bottom: 18px;
+}
+.novel-section-title small { color: var(--muted); font: 14px system-ui; margin-left: 9px; }
+.novel-list {
+  border-block: 1px solid var(--line);
+}
+.novel-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 16px;
+}
+.novel-item + .novel-item { border-top: 1px dashed var(--line); }
+.novel-item:hover { background: var(--wash); color: var(--accent); }
+.book-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 74px;
+  color: var(--accent);
+  background: var(--soft);
+  border-left: 5px double var(--accent);
+  border-radius: 2px 7px 7px 2px;
+}
+.novel-item .hand { min-width: 30px; font-size: 26px; }
+.novel-item strong { font: 700 21px/1.5 var(--serif); }
+.novel-item p { margin: 7px 0 0; font-size: 15px; }
+.novel-item .content-tags { margin-top: 9px; }
+.reading { max-width: 860px; }
+.chapter-title { margin: 20px 0; text-align: center; }
+.reading > .content-tags { justify-content: center; }
+.novel-kicker { color: var(--accent); font-size: 15px; letter-spacing: .08em; margin: 0 0 10px; }
+.reading-settings, .reader-pagination, .reader-chapters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-block: 26px;
+}
+.reading-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reading-settings select, .reader-pagination button {
+  color: var(--accent);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.reader-pagination button { border-radius: 26px; padding: 9px 19px; font-size: 14px; }
+.reader-pagination button:disabled { opacity: .5; }
+.reader-pagination button:enabled:hover { background: var(--soft); }
+.reader-pagination span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.reader-chapters { justify-content: space-between; }
+.reader-chapters .more:last-child { margin-left: auto; }
+.reading-page {
+  padding: clamp(20px, 4vw, 50px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.novel-prose { line-height: 2; letter-spacing: .025em; }
+.novel-prose > :first-child { margin-top: 0; }
+.novel-prose > :last-child { margin-bottom: 0; }
+.novel-prose figure { margin: 1.2em 0; }
+.novel-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+@media (max-width: 620px) {
+  .book-intro.has-cover { grid-template-columns: minmax(0, 1fr); }
+  .book-intro .book-jacket { justify-self: center; max-width: 100%; max-height: 195px; }
+  .novel-item { padding: 19px 0; gap: 12px; }
+  .novel-item strong { font-size: 18px; }
+  .book-icon { width: 42px; height: 64px; }
+  .reading-settings, .reader-pagination { gap: 12px; }
+  .reading-settings label { align-items: flex-start; flex-direction: column; gap: 5px; font-size: 13px; }
+  .reading-settings select { padding: 8px 5px; }
+  .reading-page { padding: 20px 0; background: none; border-inline: 0; border-radius: 0; box-shadow: none; }
+}

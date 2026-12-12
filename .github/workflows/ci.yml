@@ -1,0 +1,35 @@
+name: 站点检查
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 检查 Python 和 Compose 配置
+        run: |
+          python3 -m compileall -q backend/app scripts
+          python3 scripts/setup.py
+          docker compose -f compose.yaml -f compose.dev.yaml config -q
+      - name: 构建并启动站点
+        run: docker compose up -d --build
+      - name: 验证首次启动和访客访问
+        run: |
+          base=http://127.0.0.1:8080
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 "$base/api/health" | jq -e '.status == "ok"'
+          curl -fsS "$base/" | grep -q 'id="app"'
+          curl -fsS "$base/api/v1/articles" | jq -e 'length > 0'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/v1/admin/articles")" = 401
+      - name: 查看启动状态
+        if: failure()
+        run: docker compose ps -a

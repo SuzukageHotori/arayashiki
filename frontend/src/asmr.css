@@ -1,0 +1,290 @@
+.asmr-library { max-width: 1040px; margin-inline: auto; overflow-wrap: anywhere; }
+.asmr-library h2 { font: 700 23px var(--serif); margin: 32px 0 16px; }
+.asmr-library h2 .hand { font-size: 21px; margin-left: 6px; }
+.asmr-hero {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 4vw, 42px);
+  margin: 16px 0;
+  padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(120deg, var(--soft), var(--panel) 88%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.asmr-hero > img, .asmr-cover-zoom, .asmr-hero > .asmr-cover-placeholder {
+  max-width: min(38%, 270px);
+}
+.asmr-cover-zoom {
+  min-width: 0;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+.asmr-cover-zoom img { max-width: 100%; }
+.asmr-hero img {
+  display: block;
+  max-height: 245px;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #18303d26;
+}
+.asmr-cover-placeholder {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 65% 20%, #35888f, #163b55);
+  color: #e2f8ef;
+  border-radius: 8px;
+}
+.asmr-hero > .asmr-cover-placeholder { flex: 0 0 28%; aspect-ratio: 1; }
+.work-meta { min-width: 0; }
+.work-meta .hand { margin-bottom: 12px; }
+.asmr-hero p {
+  color: var(--text);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin: 8px 0 0;
+}
+.asmr-library .content-tags { margin-top: 12px; }
+.asmr-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+  gap: 26px 20px;
+}
+.asmr-catalog a {
+  padding: 12px 12px 19px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.asmr-catalog a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.asmr-catalog img, .asmr-catalog .asmr-cover-placeholder {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+.asmr-catalog img { background: var(--wash); }
+.music-library .asmr-catalog img, .music-library .asmr-cover-placeholder { aspect-ratio: 1; }
+.asmr-catalog strong { font: 700 19px/1.55 var(--serif); }
+.asmr-catalog p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 7px 0 0;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.asmr-player {
+  color: #f1fcff;
+  background: linear-gradient(120deg, #102f44, #13545b);
+  border-radius: 15px;
+  padding: clamp(14px, 3vw, 24px);
+}
+.asmr-now, .asmr-transport, .asmr-transcript-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.asmr-now > svg { flex: none; color: #93dfd6; }
+.asmr-now > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.asmr-now strong, .asmr-now small { display: block; }
+.asmr-now strong { font-size: 16px; line-height: 1.6; font-weight: 550; overflow-wrap: anywhere; }
+.asmr-now small { font-size: 13px; margin-bottom: 3px; }
+.asmr-now small, .asmr-transcript-head small { color: #c0e3e8; }
+.asmr-now label { font-size: 13px; }
+.asmr-now select {
+  max-width: 130px;
+  margin-left: 5px;
+  color: #123c4b;
+  background: #f1fcff;
+  border-radius: 5px;
+  padding: 4px;
+}
+.asmr-transport {
+  margin-top: 16px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.asmr-transport button, .asmr-lightbox button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 7px;
+  background: transparent;
+}
+.asmr-transport button:enabled:not(.asmr-play):hover, .asmr-lightbox button:hover { background: #ffffff24; }
+.asmr-transport .asmr-play:hover { transform: scale(1.06); }
+.asmr-transport button:disabled { opacity: .36; }
+.asmr-transport .asmr-play {
+  background: #f2fbf6;
+  color: #083f4b;
+  padding: 10px;
+}
+.asmr-transport input {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  accent-color: #80e5d4;
+}
+.asmr-error { color: #ffd4c9; }
+.asmr-transcript { margin-top: 18px; }
+.asmr-transcript-head {
+  min-height: 24px;
+  justify-content: space-between;
+}
+.asmr-cues {
+  position: relative;
+  height: 224px;
+  padding: 98px 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  background: #092c38a3;
+  border-radius: 8px;
+}
+.asmr-cues button {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr);
+  width: 100%;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #dcebef;
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.asmr-cues button time { color: #bedbe3; font-size: 12px; }
+.asmr-cues button.current, .asmr-cues button:hover {
+  background: #285864;
+  color: white;
+}
+.asmr-cues.dragging, .asmr-cues.dragging button { cursor: grabbing; }
+.asmr-folders details {
+  margin-bottom: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.asmr-folders summary { padding: 16px 20px; cursor: pointer; font-weight: 600; }
+.asmr-folders summary::marker { color: var(--accent); }
+.asmr-folders summary small { margin-left: 7px; color: var(--muted); }
+.asmr-track {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 15px 12px 25px;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.asmr-track svg { flex: none; }
+.asmr-track:hover, .asmr-track[aria-current] { background: var(--soft); color: var(--accent); }
+.asmr-track[aria-current] { font-weight: 600; }
+.asmr-track[aria-current] svg { fill: currentColor; }
+.asmr-folders details, .asmr-folders summary { overflow-wrap: anywhere; }
+.asmr-folders details .asmr-track:last-child { border-radius: 0 0 9px 9px; }
+.asmr-folders .state { margin: 8px 14px; }
+.asmr-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 10px;
+}
+.asmr-pictures button { padding: 0; border: 0; border-radius: 8px; background: var(--wash); overflow: hidden; }
+.asmr-pictures img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.asmr-lightbox {
+  max-width: 94vw;
+  max-height: 94dvh;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  background: #123c4b;
+}
+.asmr-lightbox::backdrop { background: #041820eb; }
+.asmr-lightbox .asmr-close { margin-left: auto; }
+.asmr-lightbox img { display: block; max-width: 100%; max-height: 72dvh; object-fit: contain; }
+.asmr-lightbox footer { display: flex; justify-content: center; align-items: center; gap: 12px; }
+@media (max-width: 550px) {
+  .asmr-hero { flex-direction: column; align-items: flex-start; }
+  .asmr-hero > img, .asmr-cover-zoom, .asmr-hero > .asmr-cover-placeholder { max-width: 100%; align-self: center; }
+  .asmr-hero > .asmr-cover-placeholder { width: 145px; flex-basis: auto; }
+  .asmr-hero .hand { display: none; }
+  .asmr-hero img { max-height: 190px; }
+  .asmr-transport { gap: 4px; font-size: 12px; }
+  .asmr-transport button { padding: 6px; }
+  .asmr-now label { display: grid; gap: 4px; }
+  .asmr-now select { margin: 0; max-width: 94px; }
+}
+
+.audio-mini {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f1fcff;
+  background: #123c4b;
+  border: 1px solid #3f6571;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px #14271e38;
+}
+.audio-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-bottom: 1px solid #3f6571;
+}
+.audio-mini-head a, .audio-mini .asmr-now strong, .audio-mini .asmr-now small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-mini-head a { flex: 1; font-size: 13px; }
+.audio-mini-head a:hover { text-decoration: underline; }
+.audio-mini-head button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #c0e3e8;
+}
+.audio-mini-head button:hover { background: #285864; }
+.audio-mini-grip { cursor: grab; touch-action: none; user-select: none; }
+.audio-mini-grip:active { cursor: grabbing; }
+.audio-mini .asmr-player { padding: 10px 12px 12px; }
+.audio-mini .asmr-now { gap: 6px; }
+.audio-mini .asmr-now strong { font-size: 14px; }
+.audio-mini select { max-width: 85px; }
+.audio-mini .asmr-transport { margin-top: 8px; gap: 4px; flex-wrap: wrap; font-size: 12px; }
+.audio-mini .asmr-transport input { flex-basis: 50px; }
+.audio-mini .asmr-now label { display: grid; gap: 2px; font-size: 12px; }
+.audio-mini .asmr-now select { margin: 0; }
+.audio-mini .asmr-play { padding: 7px; }
+.audio-mini .asmr-transcript { margin-top: 6px; }
+.audio-mini .asmr-cues { height: 168px; padding: 70px 3px; font-size: 13px; }
+.audio-mini .asmr-cues button { padding: 5px 6px; }
+.asmr-transcript .state { margin: 0; padding: 8px 0; color: #c0e3e8; }
