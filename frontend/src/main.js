@@ -53,6 +53,6 @@ router.beforeEach(async (to) => {
   if (!canView(to.meta.permission)) return { path: '/', replace: true }
 })
 router.afterEach((to) => {
-  document.title = to.meta.label + ' · 海风手记 · Arayashiki'
+  document.title = to.meta.label + ' · 海风手记'
 })
 createApp(App).use(router).mount('#app')
