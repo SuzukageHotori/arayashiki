@@ -3,10 +3,11 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElDrawer } from 'element-plus'
 import 'element-plus/es/components/drawer/style/css'
-import { ArrowUp, Menu, Moon, Search, Sun, UserRound } from 'lucide-vue-next'
+import { ArrowUp, Github, Menu, Search, UserRound } from 'lucide-vue-next'
 import AudioPlayback from './components/AudioPlayback.vue'
 import SiteNav from './components/SiteNav.vue'
 import JournalSearch from './components/JournalSearch.vue'
+import ThemePicker from './components/ThemePicker.vue'
 import { canView, refreshViewer, viewer } from './lib/session'
 
 const open = ref(false)
@@ -42,18 +43,6 @@ onUnmounted(() => {
 })
 watch(() => route.fullPath, closeDrawer)
 const searching = ref(false)
-const night = ref(document.documentElement.classList.contains('night'))
-watch(night, (value) => {
-  document.documentElement.classList.toggle('night', value)
-  document.querySelector('meta[name="theme-color"]').content = value ? '#10242e' : '#fcfbf6'
-}, { immediate: true })
-
-function toggleTheme() {
-  night.value = !night.value
-  try {
-    localStorage.setItem('theme', night.value ? 'night' : 'day')
-  } catch {}
-}
 function backToTop() {
   document.getElementById('top').focus({ preventScroll: true })
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
@@ -69,17 +58,14 @@ function backToTop() {
       </button>
       <RouterLink class="brand" to="/" aria-label="Arayashiki 首页">
         <img src="/mark.svg" width="47" height="44" alt="" />
-        Arayashiki
+        海风手记
       </RouterLink>
       <SiteNav />
       <div class="header-actions">
         <button class="icon-btn" aria-label="搜索手记" title="搜索手记" aria-haspopup="dialog" @click="searching = true">
           <Search :size="20" />
         </button>
-        <button class="icon-btn" :aria-label="night ? '切换至日间模式' : '切换至夜间模式'"
-          :title="night ? '日间模式' : '夜间模式'" @click="toggleTheme">
-          <Sun v-if="night" :size="20" /><Moon v-else :size="20" />
-        </button>
+        <ThemePicker />
         <RouterLink
           class="account-link" :aria-label="viewer ? '我的账号' : '登录'"
           :to="accountLink"
@@ -102,7 +88,13 @@ function backToTop() {
     </AudioPlayback>
   </main>
   <footer class="wrap colophon">
-    <span><img src="/mark.svg" width="31" height="29" alt="" /> © {{ new Date().getFullYear() }} Arayashiki</span>
+    <span>
+      <img src="/mark.svg" width="31" height="29" alt="" /> © {{ new Date().getFullYear() }} Taburiss
+      <a class="more" href="https://github.com/SuzukageHotori/arayashiki" target="_blank" rel="noopener noreferrer"
+        aria-label="在新标签页中查看本站的 GitHub 源码">
+        <Github :size="15" /> GitHub
+      </a>
+    </span>
     <button class="more" @click="backToTop">回到顶部 <ArrowUp :size="15" /></button>
   </footer>
 </template>

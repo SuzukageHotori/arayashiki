@@ -113,8 +113,9 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, trans
 .brand {
   width: fit-content;
   gap: 9px;
-  font: 700 35px/1 var(--hand);
-  letter-spacing: -.035em;
+  font: 400 35px/1 var(--brush);
+  letter-spacing: .015em;
+  white-space: nowrap;
 }
 .night .brand img, .night .colophon img { filter: brightness(1.45); }
 .site-nav { align-items: stretch; flex-direction: column; gap: 7px; }
@@ -196,7 +197,7 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, trans
   --el-drawer-padding-primary: 22px;
 }
 .mobile-nav .el-drawer__header { color: var(--muted); margin-bottom: 6px; }
-.mobile-nav .brand { color: var(--ink); font-size: 30px; }
+.mobile-nav .brand { color: var(--ink); font: 700 30px/1 var(--hand); letter-spacing: -.035em; }
 .mobile-nav .el-drawer__body {
   display: flex;
   flex-direction: column;
@@ -212,6 +213,8 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, trans
 .mobile-nav .wave { display: none; }
 .colophon {
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   border-top: 1px solid var(--line);
   padding-block: 24px 30px;
   margin-top: clamp(50px, 6vw, 88px);
@@ -219,6 +222,7 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, trans
   color: var(--muted);
 }
 .colophon span { gap: 10px; }
+.colophon a.more { gap: 5px; font-size: inherit; }
 
 /* Shared controls */
 .more, .primary-link, .filters, .content-tags, .state, .eyebrow {

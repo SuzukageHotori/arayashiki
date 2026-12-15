@@ -9,9 +9,17 @@
     <link rel="preload" href="/fonts/brush.woff2" as="font" type="font/woff2" crossorigin />
     <title>海风手记 · Arayashiki</title>
     <script>
-      try {
-        if (localStorage.getItem('theme') === 'night') document.documentElement.classList.add('night')
-      } catch {}
+      {
+        let mode
+        try { mode = localStorage.getItem('theme') } catch {}
+        if (mode !== 'day' && mode !== 'night') mode = 'auto'
+        document.documentElement.dataset.theme = mode
+        const hour = new Date().getHours()
+        if (mode === 'night' || (mode === 'auto' && (hour < 6 || hour >= 18))) {
+          document.documentElement.classList.add('night')
+          document.querySelector('meta[name="theme-color"]').content = '#10242e'
+        }
+      }
     </script>
   </head>
   <body>

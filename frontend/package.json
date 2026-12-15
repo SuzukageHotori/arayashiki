@@ -16,6 +16,7 @@
     "@tiptap/vue-3": "^3.35.0",
     "element-plus": "^2.10.0",
     "lucide-vue-next": "0.468.0",
+    "suncalc": "^2.1.4",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"
   },
