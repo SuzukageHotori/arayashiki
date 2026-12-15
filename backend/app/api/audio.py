@@ -87,7 +87,7 @@ class AlbumEdit(WorkEdit):
 class AsmrEdit(WorkEdit):
     voice_actors: list[Tag] = Field(default_factory=list, max_length=24)
     rj_code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=32,
-                                             pattern=r"^(?:[Rr][Jj][0-9]+)?$")] = ""
+                                             pattern=r"^(?:[RrVv][Jj][0-9]+)?$")] = ""
 
     @field_validator("voice_actors")
     @classmethod

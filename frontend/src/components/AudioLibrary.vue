@@ -75,7 +75,7 @@ function movePicture(delta) {
           <h1 class="page-title">{{ work.title }}</h1>
           <p v-if="work.artist">{{ work.artist }}</p>
           <p v-if="work.voice_actors?.length">声优：{{ work.voice_actors.join('，') }}</p>
-          <p v-if="work.rj_code">RJ 号：{{ work.rj_code }}</p>
+          <p v-if="work.rj_code">DLSITE 号：{{ work.rj_code }}</p>
           <p v-if="work.summary">{{ work.summary }}</p>
           <div v-if="work.tags.length" class="content-tags">
             <span v-for="tag in work.tags" :key="tag">{{ tag }}</span>
@@ -142,7 +142,7 @@ function movePicture(delta) {
           <strong>{{ item.title }}</strong>
           <p v-if="item.artist">{{ item.artist }}</p>
           <p v-if="item.voice_actors?.length">声优：{{ item.voice_actors.join('，') }}</p>
-          <p v-if="item.rj_code">RJ 号：{{ item.rj_code }}</p>
+          <p v-if="item.rj_code">DLSITE 号：{{ item.rj_code }}</p>
           <p v-if="item.summary">{{ item.summary }}</p>
           <div v-if="item.tags.length" class="content-tags">
             <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>

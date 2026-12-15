@@ -186,8 +186,8 @@ function save(action) {
       throw new Error('最多填写 24 个标签，每个标签不超过 30 字')
     const metadata = music ? { artist: work.value.artist.trim() } :
       { voice_actors: parseTags(work.value.voice_actors), rj_code: work.value.rj_code.trim() }
-    if (!music && metadata.rj_code && !/^RJ[0-9]+$/i.test(metadata.rj_code))
-      throw new Error('RJ 号应为 RJ 加数字，例如 RJ01234567')
+    if (!music && metadata.rj_code && !/^[RV]J[0-9]+$/i.test(metadata.rj_code))
+      throw new Error('DLSITE 号应以 RJ 或 VJ 开头，后接数字，例如 RJ01234567 或 VJ01002074')
     if (!music && (metadata.voice_actors.length > 24 || metadata.voice_actors.some(name => Array.from(name).length > 30)))
       throw new Error('最多填写 24 位声优，每个名字不超过 30 字')
     const { storage, migration, ...result } = await adminRequest(path.value, 'PUT', {
@@ -332,7 +332,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
           <span class="row-icon"><component :is="music ? Disc3 : Headphones" :size="20" /></span>
           <span class="row-info">
             <strong>{{ item.title }}</strong>
-            <small v-if="item.rj_code">RJ 号：{{ item.rj_code }}</small>
+            <small v-if="item.rj_code">DLSITE 号：{{ item.rj_code }}</small>
             <small v-if="!music">声优：{{ item.voice_actors?.join('，') || '—' }}</small>
           </span>
           <span v-if="item.deleting" class="badge">待完成删除</span>
@@ -382,7 +382,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
           <label>{{ labels.unit }}名称 <input v-model="work.title" maxlength="160" required /></label>
           <label v-if="music">艺术家 <input v-model="work.artist" maxlength="160" /></label>
           <label v-else>声优 <input v-model="work.voice_actors" placeholder="多位声优用逗号分隔" /></label>
-          <label v-if="!music">DLsite RJ 号 <input v-model="work.rj_code" maxlength="32" placeholder="例如 RJ01234567" spellcheck="false" /></label>
+          <label v-if="!music">DLSITE 号 <input v-model="work.rj_code" maxlength="32" placeholder="例如 RJ01234567 或 VJ01002074" spellcheck="false" /></label>
           <label>简介 <textarea v-model="work.summary" rows="3" maxlength="3000"></textarea></label>
           <label>{{ labels.unit }}标签 <input v-model="work.tags" placeholder="多个标签用逗号分隔" /></label>
           <div class="asmr-media-edit">
