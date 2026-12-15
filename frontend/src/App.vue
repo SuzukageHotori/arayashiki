@@ -23,6 +23,9 @@ const accountLink = computed(() => {
   return { path: '/login', query: { next: route.fullPath } }
 })
 const allowed = computed(() => canView(route.meta.permission))
+watch(() => viewer.value?.must_change_password, (required) => {
+  if (required && route.path !== '/account' && route.path !== '/login') router.replace('/account')
+})
 watch(allowed, (value) => {
   if (value) return
   if (viewer.value) router.replace('/')

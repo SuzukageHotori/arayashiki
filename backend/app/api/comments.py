@@ -44,7 +44,7 @@ def page(db, query, before, moderation=False):
         item = {k: row[k] for k in ("nickname", "text")}
         item.update(id=str(row["_id"]), created=row["_id"].generation_time)
         if moderation:
-            item.update(status=row["status"], slug=row["slug"])
+            item.update(status=row["status"], slug=row["slug"], author=row.get("author"))
         items.append(item)
     return {"items": items, "next": items[-1]["id"] if len(rows) > PAGE_SIZE else None}
 

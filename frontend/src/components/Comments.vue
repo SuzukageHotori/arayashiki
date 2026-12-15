@@ -7,7 +7,7 @@ import { adminRequest } from '../lib/admin'
 import { viewer, setViewer } from '../lib/session'
 
 const props = defineProps({ slug: String, moderation: Boolean })
-const emit = defineEmits(['denied'])
+const emit = defineEmits(['denied', 'manage'])
 const labels = { pending: '待审核', approved: '已公开', rejected: '已隐藏' }
 const status = ref('pending')
 const comments = ref([])
@@ -142,6 +142,9 @@ onMounted(() => load())
     <section v-for="c in comments" :key="c.id" class="comment-row">
       <div class="comment-meta">
         <strong>{{ c.nickname }}</strong>
+        <small v-if="moderation && c.author">账号 {{ c.author }}</small>
+        <button v-if="moderation && c.author && viewer?.owner && c.author !== 'admin'"
+          type="button" class="quiet" :disabled="busy" @click="emit('manage', c.author)">管理账号</button>
         <time :datetime="c.created">
           {{ new Date(c.created).toLocaleString('zh-CN') }}
         </time>

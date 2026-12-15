@@ -1,0 +1,115 @@
+.access-tabs, .role-title, .role-row, .password-tools, .account-tools-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.access-tabs {
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 3px;
+}
+.access-tabs button {
+  padding: 8px 13px;
+  font-size: 15px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.access-tabs span { font-size: 13px; margin-left: 3px; }
+.access-tabs [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--panel);
+  font-weight: 600;
+  box-shadow: 0 1px 5px #143c401a;
+}
+.access select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--wash);
+  font-size: 14px;
+}
+.access-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24%) auto;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.access-filters label { position: relative; }
+.access-filters svg { position: absolute; left: 12px; top: calc(50% - 8px); color: var(--muted); }
+.admin-area .access-filters input[type='search'] { padding-left: 36px; }
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 90px 145px 65px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.account-grid > :last-child { justify-self: end; }
+.account-grid.columns { padding-bottom: 10px; color: var(--muted); font-size: 13px; }
+.account-grid .more { font-size: 14px; }
+.account-grid small, .access-form small, .role-title > span, .account-detail small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.account-grid .row-info strong { font-size: 16px; font-family: inherit; }
+.account-row, .role-row { padding: 16px 0; border-top: 1px solid var(--line); }
+.role-row .row-info small { line-height: 1.7; }
+.account-row:last-child, .role-row:last-child { padding-bottom: 0; }
+.access .status-pair { flex-wrap: wrap; gap: 4px; }
+.mobile-label { display: none; }
+.access dialog {
+  width: min(490px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+}
+.access dialog::backdrop { background: #0c283a75; }
+.access fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.access-form { display: grid; gap: 15px; grid-template-columns: minmax(0, 1fr); }
+.access .feedback { line-height: 1.6; }
+.access-form .feedback { margin: 0; }
+.access dialog > .feedback { margin: 12px 0 0; }
+.access .feedback button { text-decoration: underline; }
+.access-form .check { display: flex; align-items: center; }
+.access-form input[type='checkbox'] { accent-color: var(--action); width: 17px; height: 17px; cursor: pointer; }
+.access-form small, .account-detail small { display: block; margin-top: 6px; line-height: 1.6; }
+.account-detail { margin-bottom: 16px; padding: 14px; background: var(--wash); border-radius: 10px; }
+.account-tools-row { padding-top: 18px; border-top: 1px solid var(--line); }
+.password-tools, .access-form summary { color: var(--accent); font-size: 14px; cursor: pointer; }
+.password-tools { justify-content: space-between; margin-bottom: -12px; }
+.access .dangerous { color: var(--danger); margin-right: auto; font-size: 14px; }
+.permissions { width: 100%; border-collapse: collapse; font-size: 14px; }
+.permissions th, .permissions td { padding: 9px 0; text-align: center; border-bottom: 1px solid var(--line); }
+.permissions th:first-child { text-align: left; }
+.permissions td span { color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  .access-filters { grid-template-columns: 1fr 1fr; }
+  .access-filters label { grid-column: 1/-1; }
+  .account-grid.columns { display: none; }
+  .account-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .account-row .status-pair { grid-column: 2; grid-row: 1; justify-self: end; flex-direction: row; }
+  .account-row > small { grid-column: 1; grid-row: 3; }
+  .account-row > :last-child { grid-column: 2; grid-row: 2/4; }
+  .mobile-label { display: inline; }
+  .role-row .row-info { flex-basis: 100%; }
+}
+@media (max-width: 540px) {
+  .access-tabs button { padding: 7px; font-size: 14px; }
+  .access-tabs span { display: none; }
+  .access .list-head { gap: 8px; }
+}
+@media (max-width: 350px) {
+  .access-tabs button { padding-inline: 5px; font-size: 13px; }
+  .access > .list-head .el-button { padding-inline: 8px; }
+  .access > .list-head .el-button svg { display: none; }
+}

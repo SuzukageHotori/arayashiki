@@ -12,6 +12,7 @@ const router = useRouter()
 const username = ref('')
 const password = ref('')
 const replacement = ref('')
+const confirmation = ref('')
 const nickname = ref('')
 const notice = ref('')
 watch(() => viewer.value?.nickname, (value) => { nickname.value = value ?? '' }, { immediate: true })
@@ -31,6 +32,7 @@ async function submit(action) {
       loginNotice.value = ''
       setViewer(session)
       password.value = ''
+      if (session.must_change_password) return await router.replace('/account')
       const next = route.query.next
       const dest = typeof next === 'string' && /^\/(?!\/)/.test(next) && !next.includes('\\')
         ? router.resolve(next) : null
@@ -42,11 +44,13 @@ async function submit(action) {
       notice.value = '昵称已保存'
     } else {
       if (action === 'password') {
+        if (viewer.value.must_change_password && confirmation.value !== replacement.value)
+          throw new Error('两次输入的新密码不一致')
         await adminRequest('/auth/password', 'POST', { current: password.value, replacement: replacement.value })
       } else {
         await adminRequest('/auth/logout', 'POST')
       }
-      password.value = replacement.value = ''
+      password.value = replacement.value = confirmation.value = ''
       loginNotice.value = action === 'password' ? '密码已更新，请重新登录。' : '已退出登录。'
       setViewer(null)
     }
@@ -77,15 +81,17 @@ async function submit(action) {
           <span>{{ viewer.username }} · {{ viewer.role }}</span>
           <ElButton native-type="button" :disabled="busy" @click="submit('logout')">退出登录</ElButton>
         </div>
-        <form class="password-form" @submit.prevent="submit('nickname')">
+        <p v-if="viewer.must_change_password" role="status" class="feedback">你正在使用临时密码。请先设置自己的新密码，再重新登录。</p>
+        <form v-else class="password-form" @submit.prevent="submit('nickname')">
           <label>评论昵称<input v-model.trim="nickname" autocomplete="nickname" required maxlength="64" /></label>
           <ElButton native-type="submit" type="primary" :disabled="busy || !nickname || nickname === viewer.nickname">保存昵称</ElButton>
           <p v-if="notice" class="feedback" role="status">{{ notice }}</p>
         </form>
         <form class="password-form" @submit.prevent="submit('password')">
           <h2>修改密码</h2>
-          <label>当前密码<input v-model="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
+          <label>{{ viewer.must_change_password ? '临时密码' : '当前密码' }}<input v-model="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
           <label>新密码（至少 8 位）<input v-model="replacement" type="password" autocomplete="new-password" required minlength="8" maxlength="128" /></label>
+          <label v-if="viewer.must_change_password">确认新密码<input v-model="confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="128" /></label>
           <ElButton type="primary" native-type="submit" :disabled="busy">更新密码</ElButton>
         </form>
         <p v-if="error" class="feedback invalid" role="alert">{{ error }}</p>

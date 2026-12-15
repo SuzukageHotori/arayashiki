@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from time import sleep
 
@@ -20,7 +21,7 @@ def initialize():
         initial_password = os.environ.get("ADMIN_INITIAL_PASSWORD")
         if initial_password and not db.accounts.find_one({"_id": "admin"}, {"_id": 1}):
             db.accounts.update_one({"_id": "admin"}, {"$setOnInsert": {
-                "password": password_hash(initial_password)
+                "password": password_hash(initial_password), "created": datetime.now(timezone.utc)
             }}, upsert=True)
         db.comments.create_index([("slug", 1), ("status", 1), ("_id", -1)])
         db.comments.create_index([("status", 1), ("_id", -1)])

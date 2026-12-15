@@ -30,14 +30,16 @@ const moduleIcons = {
   music: Disc3, comments: MessagesSquare, access: UsersRound,
 }
 const tab = ref('')
+const targetAccount = ref('')
 const novelManager = ref(null)
 
 async function syncAccess() {
   await refreshViewer()
   await loadList()
 }
-function switchTab(key) {
+function switchTab(key, username = '') {
   if (key === tab.value || !allowLeave()) return
+  targetAccount.value = username
   tab.value = key
   error.value = notice.value = ''
   if (key === 'articles') run(loadList)
@@ -241,6 +243,7 @@ function save(action) {
         </div>
         <AccessManager
           v-if="panel === 'list' && tab === 'access' && viewer.owner"
+          :target="targetAccount"
           @denied="run(syncAccess)"
         />
         <Comments
@@ -248,6 +251,7 @@ function save(action) {
             panel === 'list' && tab === 'comments' && can('comments.moderate')
           "
           moderation
+          @manage="switchTab('access', $event)"
           @denied="run(syncAccess)"
         />
         <NovelManager

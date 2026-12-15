@@ -1,311 +1,199 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { ElButton } from 'element-plus'
 import 'element-plus/es/components/button/style/css'
+import { Plus, Search, X } from 'lucide-vue-next'
 import { adminRequest } from '../lib/admin'
+import { describePermissions, formatTime } from '../lib/access'
+import AccountDialog from './AccountDialog.vue'
+import RoleDialog from './RoleDialog.vue'
 
+const props = defineProps({ target: String })
 const emit = defineEmits(['denied'])
-const names = {
-  'articles.edit': '编辑文章',
-  'articles.publish': '发布文章',
-  'comments.moderate': '审核评论',
-  'novels.view': '查看小说',
-  'novels.edit': '编辑小说',
-  'novels.publish': '发布小说',
-  'music.view': '查看音乐',
-  'music.edit': '编辑音乐',
-  'music.publish': '发布音乐',
-  'asmr.view': '查看 ASMR',
-  'asmr.edit': '编辑 ASMR',
-  'asmr.publish': '发布 ASMR',
-}
-const publishPermissions = {
-  'music.publish': 'music.edit',
-  'articles.publish': 'articles.edit',
-  'novels.publish': 'novels.edit',
-  'asmr.publish': 'asmr.edit',
-}
-const tab = ref('roles')
-const roles = ref([])
+const tab = ref('accounts')
 const accounts = ref([])
-const roleName = ref('')
-const permissions = ref([])
-const editing = ref(null)
-const username = ref('')
-const password = ref('')
-const assigned = ref('')
-const choices = ref({})
+const roles = ref([])
+const query = ref('')
+const roleFilter = ref('')
+const status = ref('')
 const busy = ref(false)
-const loaded = ref(false)
-const error = ref('')
 const notice = ref('')
-const custom = computed(() => editing.value !== null)
+const error = ref('')
+const dialog = ref(null)
+const editing = ref(null)
+const heading = ref(null)
 
-async function run(fn) {
-  if (busy.value) return
-  error.value = notice.value = ''
+const filtered = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  return accounts.value.filter((a) =>
+    (!term || a.username.includes(term) || a.nickname.toLowerCase().includes(term)) &&
+    (!roleFilter.value || a.role === roleFilter.value) &&
+    (!status.value || a.disabled === (status.value === 'disabled')))
+})
+const counts = computed(() => {
+  const totals = new Map()
+  for (const a of accounts.value) totals.set(a.role, (totals.get(a.role) || 0) + 1)
+  return totals
+})
+
+function switchTab(key) {
+  tab.value = key
+  error.value = ''
+  notice.value = ''
+}
+async function open(title, item = null, copy = false) {
+  notice.value = error.value = ''
+  editing.value = { title, item, copy }
+  await nextTick()
+  dialog.value.showModal()
+}
+function close() {
+  dialog.value.close()
+  editing.value = null
+  error.value = ''
+}
+async function refresh() {
+  const data = await adminRequest('/admin/access')
+  accounts.value = data.accounts
+  roles.value = data.roles
+  if (roleFilter.value && !data.roles.some((r) => r.name === roleFilter.value)) roleFilter.value = ''
+}
+function report(e) {
+  if ([401, 403].includes(e.status)) emit('denied')
+  error.value = e instanceof TypeError ? '连接失败，请稍后重试' : e.message
+}
+async function load() {
   busy.value = true
+  error.value = ''
   try {
-    await fn()
+    await refresh()
   } catch (e) {
-    error.value = e.message
-    if ([401, 403].includes(e.status)) emit('denied')
+    report(e)
   } finally {
     busy.value = false
   }
 }
-async function refresh() {
-  const data = await adminRequest('/admin/access')
-  roles.value = data.roles
-  accounts.value = data.accounts
-  assigned.value ||= data.roles[0]?.name
-  choices.value = Object.fromEntries(
-    data.accounts.map((a) => [a.username, a.role]),
-  )
-  loaded.value = true
-}
-function select(role = null) {
-  editing.value = role
-  roleName.value = role?.name || ''
-  permissions.value = [...(role?.permissions || [])]
-}
-function toggle(key, on) {
-  const values = new Set(permissions.value)
-  if (on) values.add(key)
-  else values.delete(key)
-  for (const [publish, edit] of Object.entries(publishPermissions)) {
-    if (key === publish && on) values.add(edit)
-    if (key === edit && !on) values.delete(publish)
+async function save({ path, method, body, message }) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await adminRequest('/admin/access' + path, method, body)
+    close()
+    notice.value = message
+    await load()
+    heading.value?.focus({ preventScroll: true })
+    heading.value?.scrollIntoView({ block: 'nearest' })
+  } catch (e) {
+    report(e)
+    if (e.status === 409) {
+      try {
+        await refresh()
+      } catch (reloadError) {
+        report(reloadError)
+      }
+    }
+  } finally {
+    busy.value = false
   }
-  permissions.value = [...values]
 }
-function saveRole() {
-  run(async () => {
-    const body = { name: roleName.value.trim(), permissions: permissions.value }
-    if (custom.value) body.previous = editing.value.permissions
-    await adminRequest(
-      '/admin/access/roles',
-      custom.value ? 'PUT' : 'POST',
-      body,
-    )
-    select()
-    await refresh()
-    notice.value = '角色已保存'
-  })
-}
-function createAccount() {
-  run(async () => {
-    await adminRequest('/admin/access/accounts', 'POST', {
-      username: username.value.trim(),
-      password: password.value,
-      role: assigned.value,
-    })
-    username.value = password.value = ''
-    await refresh()
-    notice.value = '账号已创建'
-  })
-}
-function changeRole(a) {
-  run(async () => {
-    await adminRequest(
-      '/admin/access/accounts/' + encodeURIComponent(a.username) + '/role',
-      'PUT',
-      { role: choices.value[a.username], previous: a.role },
-    )
-    await refresh()
-    notice.value = '账号角色已更新'
-  })
-}
-onMounted(() => run(refresh))
+onMounted(async () => {
+  await load()
+  if (props.target && !error.value) {
+    const account = accounts.value.find((a) => a.username === props.target)
+    if (account) open('管理账号', account)
+    else error.value = '找不到该评论对应的账号'
+  }
+})
 </script>
+
 <template>
   <section class="paper access" :aria-busy="busy">
-    <div class="access-tabs">
-      <button
-        v-for="(label, key) in { roles: '角色管理', accounts: '账号管理' }"
-        :key="key"
-        :aria-pressed="tab === key"
-        :disabled="busy"
-        @click="tab = key"
-      >
-        {{ label }}
-      </button>
+    <div class="list-head" ref="heading" tabindex="-1">
+      <div class="access-tabs">
+        <button v-for="(label, key) in { accounts: '账号管理', roles: '角色管理' }"
+          :key="key" :aria-pressed="tab === key" :disabled="busy || !roles.length" @click="switchTab(key)">
+          {{ label }} <span>{{ key === 'accounts' ? accounts.length : roles.length }}</span>
+        </button>
+      </div>
+      <ElButton type="primary" :disabled="busy || !roles.length"
+        @click="open(tab === 'accounts' ? '创建账号' : '创建角色')">
+        <Plus :size="16" />{{ tab === 'accounts' ? '创建账号' : '创建角色' }}
+      </ElButton>
     </div>
-    <p v-if="error" role="alert" class="feedback invalid">
-      {{ error }}
-      <button type="button" @click="run(refresh)">刷新列表</button>
+    <p v-if="notice" class="feedback" role="status">{{ notice }}</p>
+    <p v-if="error && !editing" role="alert" class="feedback invalid">
+      {{ error }} <button @click="load">刷新列表</button>
     </p>
-    <p v-if="notice" role="status" class="feedback">{{ notice }}</p>
-    <template v-if="loaded && tab === 'roles'">
-      <form @submit.prevent="saveRole">
-        <h2>{{ custom ? '编辑角色' : '创建角色' }}</h2>
-        <label>
-          角色名称
-          <input
-            v-model.trim="roleName"
-            maxlength="40"
-            required
-            :disabled="busy || custom"
-          />
+    <template v-if="tab === 'accounts'">
+      <div class="access-filters">
+        <label><Search :size="16" />
+          <input v-model="query" type="search" aria-label="搜索账号或昵称" placeholder="搜索账号或昵称" />
         </label>
-        <fieldset>
-          <legend>授予权限</legend>
-          <label v-for="(label, key) in names" :key="key">
-            <input
-              type="checkbox"
-              :checked="permissions.includes(key)"
-              :disabled="busy"
-              @change="toggle(key, $event.target.checked)"
-            />
-            {{ label }}
-          </label>
+        <select v-model="roleFilter" aria-label="筛选角色">
+          <option value="">全部角色</option>
+          <option>站主</option>
+          <option v-for="r in roles" :key="r.name">{{ r.name }}</option>
+        </select>
+        <select v-model="status" aria-label="筛选状态">
+          <option value="">全部状态</option>
+          <option value="enabled">正常</option>
+          <option value="disabled">已禁用</option>
+        </select>
+      </div>
+      <div class="account-grid columns" aria-hidden="true">
+        <span>账号 / 昵称</span><span>角色</span><span>状态</span><span>最近登录</span><span>操作</span>
+      </div>
+      <div v-for="a in filtered" :key="a.username" class="account-grid account-row">
+        <div class="row-info">
+          <strong>{{ a.username }}</strong>
+          <small v-if="a.nickname !== a.username">{{ a.nickname }}</small>
+        </div>
+        <span>{{ a.role }}</span>
+        <div class="status-pair">
+          <span class="badge" :class="a.disabled ? 'concealed' : 'visible'">{{ a.disabled ? '已禁用' : '正常' }}</span>
+          <span v-if="a.must_change_password" class="badge pending">待改密</span>
+        </div>
+        <small><span class="mobile-label">最近登录 </span>{{ formatTime(a.last_login) }}</small>
+        <RouterLink v-if="a.username === 'admin'" class="more" to="/account">我的账号</RouterLink>
+        <ElButton v-else :disabled="busy" :aria-label="'管理 ' + a.username" @click="open('管理账号', a)">管理</ElButton>
+      </div>
+      <p v-if="!busy && !filtered.length && !error" role="status">没有符合条件的账号</p>
+    </template>
+    <template v-else>
+      <div v-for="r in roles" :key="r.name" class="role-row">
+        <div class="row-info">
+          <div class="role-title">
+            <strong>{{ r.name }}</strong>
+            <span v-if="!r.custom" class="badge">系统预设</span>
+            <span>{{ counts.get(r.name) || 0 }} 人</span>
+          </div>
+          <small>{{ describePermissions(r) }}</small>
+        </div>
+        <div class="edit-actions">
+          <ElButton :disabled="busy" @click="open('复制角色', r, true)">复制</ElButton>
+          <ElButton v-if="r.custom" :disabled="busy" @click="open('编辑角色', r)">编辑</ElButton>
+        </div>
+      </div>
+    </template>
+    <dialog ref="dialog" aria-labelledby="access-title" @cancel.prevent="!busy && close()">
+      <template v-if="editing">
+        <div class="list-head">
+          <h2 id="access-title">{{ editing.title }}</h2>
+          <button aria-label="关闭" :disabled="busy" @click="close"><X :size="20" /></button>
+        </div>
+        <fieldset :disabled="busy">
+          <AccountDialog v-if="tab === 'accounts'" :account="editing.item" :roles="roles"
+            :latest="accounts.find(a => a.username === editing.item?.username)"
+            @cancel="close" @save="save" @review="error = ''" />
+          <RoleDialog v-else :role="editing.item" :copy="editing.copy" :counts="counts"
+            :latest="roles.find(r => r.id === editing.item?.id)"
+            @cancel="close" @save="save" @review="error = ''" />
         </fieldset>
-        <div>
-          <ElButton type="primary" native-type="submit" :disabled="busy">
-            {{ custom ? '保存权限' : '创建角色' }}
-          </ElButton>
-          <ElButton v-if="custom" :disabled="busy" @click="select()">
-            取消编辑
-          </ElButton>
-        </div>
-      </form>
-      <h2>现有角色</h2>
-      <div v-for="r in roles" :key="r.name" class="access-row">
-        <div>
-          <strong>{{ r.name }}</strong>
-          <small>
-            {{ r.permissions.map((p) => names[p]).join('、') || '无业务权限' }}
-          </small>
-        </div>
-        <ElButton v-if="r.custom" :disabled="busy" @click="select(r)">
-          编辑权限
-        </ElButton>
-      </div>
-    </template>
-    <template v-else-if="loaded">
-      <form @submit.prevent="createAccount">
-        <h2>创建账号</h2>
-        <label>
-          账号名称
-          <input
-            v-model.trim="username"
-            pattern="[a-z0-9_\-]{3,64}"
-            title="3 至 64 个小写字母、数字、下划线或连字符"
-            autocomplete="off"
-            required
-          />
-        </label>
-        <label>
-          初始密码
-          <input
-            v-model="password"
-            type="password"
-            minlength="8"
-            maxlength="128"
-            required
-            autocomplete="new-password"
-            placeholder="至少 8 位"
-          />
-        </label>
-        <label>
-          分配角色
-          <select v-model="assigned">
-            <option v-for="r in roles" :key="r.name">{{ r.name }}</option>
-          </select>
-        </label>
-        <div>
-          <ElButton type="primary" native-type="submit" :disabled="busy">
-            创建账号
-          </ElButton>
-        </div>
-      </form>
-      <h2>已有账号</h2>
-      <div v-for="a in accounts" :key="a.username" class="access-row">
-        <strong>{{ a.username }}</strong>
-        <small v-if="a.username === 'admin'">站主</small>
-        <div v-else class="assignment">
-          <select
-            v-model="choices[a.username]"
-            :aria-label="a.username + ' 的角色'"
-          >
-            <option v-for="r in roles" :key="r.name">{{ r.name }}</option>
-          </select>
-          <ElButton
-            :disabled="busy || choices[a.username] === a.role"
-            @click="changeRole(a)"
-          >
-            保存角色
-          </ElButton>
-        </div>
-      </div>
-    </template>
+        <p v-if="error" role="alert" class="feedback invalid">{{ error }}</p>
+      </template>
+    </dialog>
   </section>
 </template>
-<style scoped>
-.access-tabs,
-.assignment,
-.access-row,
-.access fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.access-tabs button {
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 6px;
-}
-.access-tabs [aria-pressed='true'] {
-  background: var(--action);
-  color: white;
-}
-.access h2 {
-  font: 600 21px var(--serif);
-  margin: 18px 0 6px;
-}
-.access form {
-  display: grid;
-  gap: 14px;
-  max-width: 540px;
-  margin-bottom: 26px;
-}
-.access select {
-  max-width: 100%;
-  font: inherit;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
-  color: inherit;
-}
-.access fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-.access legend {
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-.access fieldset label {
-  display: flex;
-  align-items: center;
-}
-.access input[type='checkbox'] {
-  width: auto;
-  accent-color: var(--accent);
-}
-.access-row {
-  justify-content: space-between;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.access-row small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-}
-</style>
+
+<style src="../access.css"></style>

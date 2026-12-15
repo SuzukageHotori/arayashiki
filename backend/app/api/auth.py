@@ -20,13 +20,19 @@ def browser_request(request: Request):
         raise HTTPException(403, "请求校验失败")
 
 
-def current_account(request: Request):
+def signed_in_account(request: Request):
     token = request.cookies.get(COOKIE)
     account = token and request.app.state.db.accounts.find_one({
-        "session": token_hash(token), "expires": {"$gt": datetime.now(timezone.utc)}
+        "disabled": {"$ne": True}, "session": token_hash(token), "expires": {"$gt": datetime.now(timezone.utc)}
     })
     if not account:
         raise HTTPException(401, "请先登录")
+    return account
+
+
+def current_account(account=Depends(signed_in_account)):
+    if account.get("must_change_password"):
+        raise HTTPException(403, "请先修改临时密码")
     return account
 
 
@@ -67,30 +73,32 @@ def login(body: Credentials, request: Request, response: Response):
     accounts.update_one({"_id": username, "window_end": {"$lte": now}},
                         {"$unset": {"window_end": "", "attempts": ""}})
     account = accounts.find_one_and_update(
-        {"_id": username, "$or": [{"attempts": {"$lt": 8}}, {"attempts": {"$exists": False}}]},
+        {"_id": username, "disabled": {"$ne": True}, "$or": [{"attempts": {"$lt": 8}}, {"attempts": {"$exists": False}}]},
         {"$inc": {"attempts": 1}, "$max": {"window_end": now + timedelta(minutes=5)}},
     )
     if not account:
-        if accounts.count_documents({"_id": username}, limit=1):
+        if accounts.count_documents({"_id": username, "disabled": {"$ne": True}}, limit=1):
             raise HTTPException(429, "登录尝试过多，请五分钟后再试")
         raise HTTPException(401, "账号或密码错误")
     if not matches(body.password, account["password"]):
         raise HTTPException(401, "账号或密码错误")
     token = token_urlsafe(32)
-    result = accounts.update_one({"_id": username, "password": account["password"]}, {
-        "$set": {"session": token_hash(token), "expires": now + timedelta(seconds=SESSION_SECONDS)},
+    result = accounts.find_one_and_update({
+        "_id": username, "disabled": {"$ne": True}, "password": account["password"],
+    }, {
+        "$set": {"last_login": now, "session": token_hash(token), "expires": now + timedelta(seconds=SESSION_SECONDS)},
         "$unset": {"attempts": "", "window_end": ""},
-    })
-    if not result.matched_count:
+    }, return_document=ReturnDocument.AFTER)
+    if not result:
         raise HTTPException(401, "请重新登录")
     response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, path=COOKIE_PATH,
                         httponly=True, secure=settings().cookie_secure, samesite="strict")
-    return identity(request.app.state.db, account)
+    return identity(request.app.state.db, result)
 
 
 @router.get("/me")
-def me(user=Depends(session_identity)):
-    return user
+def me(request: Request, account=Depends(signed_in_account)):
+    return identity(request.app.state.db, account)
 
 
 @router.put("/nickname")
@@ -117,7 +125,7 @@ def logout(request: Request, response: Response):
 
 @router.post("/password")
 def change_password(body: PasswordChange, request: Request, response: Response,
-                    account=Depends(current_account)):
+                    account=Depends(signed_in_account)):
     if not matches(body.current, account["password"]):
         raise HTTPException(400, "当前密码错误")
     if body.current == body.replacement:
@@ -125,7 +133,8 @@ def change_password(body: PasswordChange, request: Request, response: Response,
     changed = request.app.state.db.accounts.update_one(
         {"_id": account["_id"], "session": account["session"]},
         {"$set": {"password": password_hash(body.replacement)},
-         "$unset": {"session": "", "expires": "", "attempts": "", "window_end": ""}},
+         "$inc": {"revision": 1},
+         "$unset": {"session": "", "expires": "", "attempts": "", "window_end": "", "must_change_password": ""}},
     )
     if not changed.matched_count:
         raise HTTPException(401, "请重新登录")

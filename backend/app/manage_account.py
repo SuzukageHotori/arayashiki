@@ -1,6 +1,7 @@
 """Create a publishing account or recover its password from the server console."""
 import argparse
 import re
+from datetime import datetime, timezone
 from getpass import getpass
 
 from pymongo.errors import DuplicateKeyError
@@ -26,13 +27,16 @@ def main():
         encoded = password_hash(password)
         if args.action == "create":
             try:
-                db.accounts.insert_one({"_id": username, "password": encoded, "role": EDITOR})
+                db.accounts.insert_one({"_id": username, "password": encoded, "role": EDITOR,
+                                        "created": datetime.now(timezone.utc)})
             except DuplicateKeyError:
                 parser.error("Account already exists")
         else:
             result = db.accounts.update_one(
                 {"_id": username}, {"$set": {"password": encoded},
-                                    "$unset": {"session": "", "expires": "", "attempts": "", "window_end": ""}},
+                                    "$inc": {"revision": 1},
+                                    "$unset": {"session": "", "expires": "", "attempts": "",
+                                               "window_end": "", "must_change_password": ""}},
             )
             if not result.matched_count:
                 parser.error("Account does not exist")

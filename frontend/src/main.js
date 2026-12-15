@@ -45,8 +45,9 @@ const router = createRouter({
 })
 router.beforeEach(async (to) => {
   const checking = refreshViewer().catch(() => null)
-  if (!to.meta.permission && to.path !== '/login') return
+  if (!to.meta.permission && to.path !== '/login' && !viewer.value?.must_change_password) return
   await checking
+  if (viewer.value?.must_change_password && to.path !== '/account') return { path: '/account', replace: true }
   if (to.path === '/login' && viewer.value) return { path: '/account', replace: true }
   if (to.meta.permission && !viewer.value)
     return { path: '/login', query: { next: to.fullPath }, replace: true }
